@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Multi-model Streaming TTS Bench</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">multi-model tts bench</p>
+            <h1>Streaming TTS Testbench</h1>
+          </div>
+          <div class="top-actions">
+            <select id="engineSelect" aria-label="TTS model"></select>
+            <select id="ttsLanguage" aria-label="TTS language">
+              <option value="zh">Chinese</option>
+              <option value="en">English</option>
+              <option value="auto">Auto</option>
+            </select>
+            <select id="voiceSelect" aria-label="Voice"></select>
+          </div>
+        </header>
+
+        <section class="metrics" aria-label="streaming metrics">
+          <div class="metric">
+            <span>Status</span>
+            <strong id="stageMetric">Idle</strong>
+          </div>
+          <div class="metric">
+            <span>First audio</span>
+            <strong id="firstAudioMetric">--</strong>
+          </div>
+          <div class="metric">
+            <span>Last generation</span>
+            <strong id="lastGenerationMetric">--</strong>
+          </div>
+          <div class="metric">
+            <span>Budget</span>
+            <strong id="lastTokenMetric">--</strong>
+          </div>
+          <div class="metric">
+            <span>Queue</span>
+            <strong id="queueMetric">0 waiting</strong>
+          </div>
+          <div class="metric">
+            <span>Playing</span>
+            <strong id="playingMetric">--</strong>
+          </div>
+        </section>
+
+        <section class="editor-grid">
+          <div class="editor-panel">
+            <label class="field">
+              <span>Text to simulate as AI output</span>
+              <textarea id="ttsText" placeholder="输入一段文本。系统会模拟 AI 逐字输出，自动切分短句，并按顺序连续播放。"></textarea>
+            </label>
+            <div class="controls">
+              <button id="startButton" class="primary">Start streaming TTS</button>
+              <button id="stopButton" class="secondary" disabled>Stop</button>
+              <button id="clearButton" class="ghost">Clear</button>
+            </div>
+            <div class="stream-box">
+              <div class="stream-title">Simulated AI stream</div>
+              <div id="streamOutput" class="stream-output"></div>
+            </div>
+          </div>
+
+          <aside class="settings-panel">
+            <div id="engineStatus" class="engine-status">Model status: --</div>
+            <label class="field">
+              <span>Instruction</span>
+              <input id="instruct" placeholder="Optional voice/style instruction" />
+            </label>
+            <div class="param-grid">
+              <label class="field">
+                <span>speed</span>
+                <input id="speed" type="number" min="0.5" max="2" step="0.05" value="1.0" />
+              </label>
+              <label class="field sampling-field">
+                <span>temperature</span>
+                <input id="temperature" type="number" min="0" max="2" step="0.05" value="0.55" />
+              </label>
+              <label class="field sampling-field">
+                <span>top_p</span>
+                <input id="topP" type="number" min="0" max="1" step="0.05" value="0.85" />
+              </label>
+              <label class="field sampling-field">
+                <span>top_k</span>
+                <input id="topK" type="number" min="0" max="200" step="1" value="30" />
+              </label>
+              <label class="field sampling-field">
+                <span>repetition_penalty</span>
+                <input id="repetitionPenalty" type="number" min="0.8" max="2" step="0.01" value="1.05" />
+              </label>
+              <label class="check-field sampling-field">
+                <input id="doSample" type="checkbox" />
+                <span>do_sample</span>
+              </label>
+            </div>
+            <audio id="player" controls></audio>
+          </aside>
+        </section>
+
+        <section class="queue-section">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">sentence queue</p>
+              <h2>Segments</h2>
+            </div>
+            <div id="queueSummary" class="summary">0 segments</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>model</th>
+                  <th>voice</th>
+                  <th>Text</th>
+                  <th>budget</th>
+                  <th>generation</th>
+                  <th>audio</th>
+                  <th>rtf</th>
+                  <th>silence</th>
+                  <th>retry</th>
+                  <th>content check</th>
+                  <th>status</th>
+                </tr>
+              </thead>
+              <tbody id="segmentRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
